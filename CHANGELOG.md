@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 - 2026-11-30
+
+### Added
+* Support for Craft CMS 6.
+
+### Changed
+* Version 2.x requires Craft CMS 6. Craft 3, 4 and 5 sites stay on version 1.x.
+
 ## 1.1.1 - 2026-11-27
 
 ### Fixed

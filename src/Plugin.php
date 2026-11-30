@@ -46,8 +46,10 @@ class Plugin extends BasePlugin
             $event->roots['asyntai'] = __DIR__ . '/templates';
         });
 
-        // Inject widget script on site requests when connected
-        Event::on(View::class, View::EVENT_END_BODY, function ($event) {
+        // Inject widget script on site requests when connected. Craft 6 fires
+        // the page-level event (not the body-level one) for legacy views; a
+        // script registered here is still written into the page.
+        Event::on(View::class, View::EVENT_END_PAGE, function ($event) {
             $request = Craft::$app->getRequest();
             if (!$request->getIsSiteRequest() || $request->getIsConsoleRequest()) {
                 return;

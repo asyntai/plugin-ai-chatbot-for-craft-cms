@@ -12,8 +12,10 @@ Asyntai adds an AI chatbot to your Craft CMS site. It provides instant answers t
 
 ## Requirements
 
-- Craft CMS 3.7 or later (supports Craft 3, 4, and 5)
-- PHP 7.2.5 or later
+- Version 2.x: Craft CMS 6 and PHP 8.5 or later
+- Version 1.x: Craft CMS 3.7, 4 and 5, and PHP 7.2.5 or later
+
+Composer picks the right version for your Craft site.
 
 ## Installation
 
