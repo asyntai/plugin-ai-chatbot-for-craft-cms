@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 - 2026-12-07
+
+### Changed
+* The chatbot now reads the pages of all your sites, for example each language.
+
 ## 2.0.0 - 2026-11-30
 
 ### Added

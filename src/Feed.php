@@ -11,8 +11,9 @@ use craft\helpers\UrlHelper;
 
 /**
  * The signed, read-only page feed in the Asyntai store feed format
- * (store_feed_v1). It shares the live entries that have a page on the
- * primary site. Nothing on the site is created or changed.
+ * (store_feed_v1). It shares the live entries that have a page on any
+ * enabled site (each language or brand). Nothing on the site is created or
+ * changed.
  */
 class Feed
 {
@@ -115,20 +116,46 @@ class Feed
         ];
     }
 
-    /** One page of the live entries that have their own page on the primary site. */
+    /**
+     * The sites whose pages are shared: the primary site first, then every
+     * other enabled site that has its own URLs.
+     */
+    public static function siteIds(): array
+    {
+        $sites = Craft::$app->getSites();
+        $primaryId = (int)$sites->getPrimarySite()->id;
+        $ids = [$primaryId];
+        foreach ($sites->getAllSites() as $site) {
+            $id = (int)$site->id;
+            if ($id === $primaryId || in_array($id, $ids, true)) {
+                continue;
+            }
+            // Craft 3 has no per-site switch; Craft 4 and later do.
+            $enabled = method_exists($site, 'getEnabled') ? (bool)$site->getEnabled() : true;
+            if (!$enabled || !$site->hasUrls) {
+                continue;
+            }
+            $ids[] = $id;
+        }
+        return $ids;
+    }
+
+    /** One page of the live entries that have their own page on a shared site. */
     public static function pages(int $pageNo, int $size): array
     {
-        $siteId = Craft::$app->getSites()->getPrimarySite()->id;
+        // Each site version of an entry is its own record, with its own URL
+        // and text. Sorted by entry, so the versions of one entry sit together.
         $query = Entry::find()
-            ->siteId($siteId)
+            ->siteId(self::siteIds())
             ->status('live')
             ->uri(':notempty:')
-            ->orderBy(['elements.id' => SORT_ASC]);
+            ->orderBy(['elements.id' => SORT_ASC, 'elements_sites.siteId' => SORT_ASC]);
 
         $total = (int)(clone $query)->count();
         $entries = $query->offset(($pageNo - 1) * $size)->limit($size)->all();
 
         $items = [];
+        $seen = [];
         foreach ($entries as $entry) {
             $title = trim(html_entity_decode(strip_tags((string)$entry->title), ENT_QUOTES, 'UTF-8'));
             $url = (string)$entry->getUrl();
@@ -136,6 +163,12 @@ class Feed
             if ($title === '' || $url === '' || $content === '') {
                 continue;
             }
+            // Sites in the same language often show the same text: send it once.
+            $key = $entry->id . '|' . md5($title . "\n" . $content);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
             $items[] = [
                 'type' => 'page',
                 'title' => $title,
