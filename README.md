@@ -52,7 +52,7 @@ This plugin connects to Asyntai.com to enable and operate the chatbot widget. Th
 
 To complete the plugin setup, you need to create an account or log in to your existing Asyntai account (via asyntai.com). The external service is required to deliver the chatbot experience, process messages, and manage settings and logs.
 
-When page sharing is on, Asyntai reads the live entries of your primary site that have their own page, through a signed address on your site. Only published entries that any visitor can already see are shared.
+When page sharing is on, Asyntai reads the live entries of your enabled sites (for example, each language) that have their own page, through a signed address on your site. Only published entries that any visitor can already see are shared.
 
 See Asyntai's [Terms of Service](https://asyntai.com/terms-and-conditions/) and [Privacy Policy](https://asyntai.com/privacy-policy/).
 
