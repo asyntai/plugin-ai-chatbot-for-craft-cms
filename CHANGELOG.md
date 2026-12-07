@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 - 2026-12-07
+
+### Changed
+* New plugin icon.
+
 ## 2.0.1 - 2026-12-07
 
 ### Changed
